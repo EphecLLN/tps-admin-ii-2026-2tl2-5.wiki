@@ -102,9 +102,17 @@ Indiquez si cette étape est mise en place, et documentez vos commandes.
 Indiquez sur quel VPS un site web a été déployé. 
 # # TP4 : Mise en place et sécurisation du DNS public
 
+# Supprimer le conteneur conflictuel : docker rm -f dns
+Créer docker : docker run -d \
+  --name=dns \
+  -p 8053:53/udp \
+  -p 8053:53/tcp \
+  internetsystemsconsortium/bind9:9.18
 
-Noms des auteurs :  ....................................
-Date de réalisation : ....................................
+si port deja utiliser: depuis utilisateur root : sudo systemctl disable --now systemd-resolved
+sudo rm /etc/resolv.conf
+# On crée un nouveau fichier avec un DNS public (Google ou Cloudflare)
+echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
 
 # 1. Installation et configuration de Bind en tant que serveur autoritaire sur un VPS
 
@@ -140,11 +148,69 @@ Qu'observez-vous comme comportement pré-défini dans ce serveur Bind?  Indiquez
 
 
 Reproduisez ici votre fichier ```named.conf``` ainsi que votre fichier de zone.  Indiquez également pour chacun le lien vers la version courante sur le repository.  
+dans bind/config
+options {
+    directory "/var/cache/bind";
+    recursion no;
+    allow-query-cache { none; };
+    allow-query { any;};
+    version "not currently available";
+};
+zone "l2-5.ephec-ti.be." {
+    type master;
+    file "/etc/bind/ma-zone.zone";
+    allow-transfer { none; };
+};
+
+fichier de zone dans bind/zones: 
+$TTL 86400
+@   IN  SOA ns1.l2-5.ephec-ti.be. admin.l2-5.ephec-ti.be. (
+            2026031701 ; Serial (AAAAMMJJNN) - À incrémenter à chaque modif
+            3600       ; Refresh
+            1800       ; Retry
+            604800     ; Expire
+            86400 )    ; Minimum TTL
+
+; Serveur de nom faisant autorité
+@       IN  NS      ns1.l2-5.ephec-ti.be.
+
+; Enregistrements A
+ns1     IN  A       91.134.138.187
+www     IN  A       91.134.138.187
+mail    IN  A       91.134.138.187
+
 
 Faites le bilan de la validation : 
 - Quelles commandes avez-vous utilisées? 
 - Quels résultats avez-vous obtenus, et quelles conclusions pouvez-vous en tirer sur le fonctionnement de votre serveur DNS ?  
 - Comment avez-vous configuré les logs ? Y avez-vous bien accès ? 
+
+réponse obtenu:
+dig @localhost www.l2-5.ephec-ti.be
+
+; <<>> DiG 9.18.44-1~deb12u1-Debian <<>> @localhost www.l2-5.ephec-ti.be
+; (2 servers found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 64335
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: ada41b66866cde3b0100000069b96a715d96eebdf77723e8 (good)
+;; QUESTION SECTION:
+;www.l2-5.ephec-ti.be.          IN      A
+
+;; ANSWER SECTION:
+www.l2-5.ephec-ti.be.   86400   IN      A       91.134.138.187
+
+;; Query time: 0 msec
+;; SERVER: ::1#53(localhost) (UDP)
+;; WHEN: Tue Mar 17 14:51:29 UTC 2026
+;; MSG SIZE  rcvd: 93
+
+
 ## 1.2.3. Construction d'une image pour votre serveur autoritaire
 
 - Documentez votre Dockerfile. 
