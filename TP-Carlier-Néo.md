@@ -121,13 +121,9 @@ Pour pouvoir disposer d'un DNS public, il faut avant tout disposer d'un **nom de
 
 ### Mise en place de l'environnement de travail.  
 
-**Organisation du VPS**
 
-Quelle sera votre hiérarchie de répertoires?  
 
-**Votre repository Github et son Wiki**
-
-Quelle structure allez-vous donner au repository et au wiki ?  
+ 
 
 **Méthode de configuration**
 
@@ -181,10 +177,7 @@ www     IN  A       91.134.138.187
 mail    IN  A       91.134.138.187
 ```
 
-Faites le bilan de la validation : 
-- Quelles commandes avez-vous utilisées? 
-- Quels résultats avez-vous obtenus, et quelles conclusions pouvez-vous en tirer sur le fonctionnement de votre serveur DNS ?  
-- Comment avez-vous configuré les logs ? Y avez-vous bien accès ? 
+ 
 
 réponse obtenu:
 dig @localhost www.l2-5.ephec-ti.be
@@ -211,7 +204,36 @@ www.l2-5.ephec-ti.be.   86400   IN      A       91.134.138.187
 ;; WHEN: Tue Mar 17 14:51:29 UTC 2026
 ;; MSG SIZE  rcvd: 93
 ```
+fichier docker-compose:
+```
+services:
+  dns:
+    image: internetsystemsconsortium/bind9:9.18
+    container_name: dns-server
+    restart: always
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    volumes:
+      - ./bind/config:/etc/bind
+      - ./bind/zones:/var/lib/bind
+      - ./bind/logs:/var/log/bind
+```
+dockerfile:
+```
+FROM internetsystemsconsortium/bind9:9.18
 
+# Copie des configurations
+ADD config/named.conf /etc/bind/named.conf
+ADD zones/ma-zone.zone /etc/bind/ma-zone.zone
+
+# Droits d'accès
+RUN chown -R bind:bind /etc/bind/
+
+# On utilise une version plus simple du CMD qui ne rentre pas en conflit
+# avec l'entrypoint de l'image de base
+CMD ["-g", "-c", "/etc/bind/named.conf", "-u", "bind"]
+```
 ## 1.2.3. Construction d'une image pour votre serveur autoritaire
 
 - Documentez votre Dockerfile. 
