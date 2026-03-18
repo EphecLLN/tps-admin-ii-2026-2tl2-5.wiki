@@ -149,7 +149,7 @@ Qu'observez-vous comme comportement pré-défini dans ce serveur Bind?  Indiquez
 
 Reproduisez ici votre fichier ```named.conf``` ainsi que votre fichier de zone.  Indiquez également pour chacun le lien vers la version courante sur le repository.  
 dans bind/config
-options {
+```options {
     directory "/var/cache/bind";
     recursion no;
     allow-query-cache { none; };
@@ -163,7 +163,7 @@ zone "l2-5.ephec-ti.be." {
 };
 
 fichier de zone dans bind/zones: 
-$TTL 86400
+```$TTL 86400
 @   IN  SOA ns1.l2-5.ephec-ti.be. admin.l2-5.ephec-ti.be. (
             2026031701 ; Serial (AAAAMMJJNN) - À incrémenter à chaque modif
             3600       ; Refresh
