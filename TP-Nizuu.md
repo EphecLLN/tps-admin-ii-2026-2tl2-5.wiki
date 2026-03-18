@@ -27,6 +27,14 @@ Quelle procédure de gestion des configurations votre groupe a-t'il choisi ?
 
 / 
 ## 1.2. Mise en place du serveur autoritaire
+Voici la commande Docker à utiliser pour démarrer un container Bind destiné à devenir serveur autoritaire.
+
+docker run \
+		-d \
+        --name=dns \
+        -p 53:53/udp \
+        -p 53:53/tcp \
+        internetsystemsconsortium/bind9:9.18
 
 ### 1.2.1 Premier test du container
 
