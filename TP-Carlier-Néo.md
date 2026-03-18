@@ -205,6 +205,7 @@ www.l2-5.ephec-ti.be.   86400   IN      A       91.134.138.187
 ;; MSG SIZE  rcvd: 93
 ```
 fichier docker-compose:
+
 ```
 services:
   dns:
@@ -220,6 +221,7 @@ services:
       - ./bind/logs:/var/log/bind
 ```
 dockerfile:
+
 ```
 FROM internetsystemsconsortium/bind9:9.18
 
@@ -233,6 +235,7 @@ RUN chown -R bind:bind /etc/bind/
 # On utilise une version plus simple du CMD qui ne rentre pas en conflit
 # avec l'entrypoint de l'image de base
 CMD ["-g", "-c", "/etc/bind/named.conf", "-u", "bind"]
+
 ```
 ## 1.2.3. Construction d'une image pour votre serveur autoritaire
 
