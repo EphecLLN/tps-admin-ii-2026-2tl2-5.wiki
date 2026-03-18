@@ -148,8 +148,8 @@ Qu'observez-vous comme comportement pré-défini dans ce serveur Bind?  Indiquez
 
 
 Reproduisez ici votre fichier ```named.conf``` ainsi que votre fichier de zone.  Indiquez également pour chacun le lien vers la version courante sur le repository.  
-dans bind/config
-```options {
+```dans bind/config
+options {
     directory "/var/cache/bind";
     recursion no;
     allow-query-cache { none; };
@@ -161,9 +161,10 @@ zone "l2-5.ephec-ti.be." {
     file "/etc/bind/ma-zone.zone";
     allow-transfer { none; };
 };
-
+```
 fichier de zone dans bind/zones: 
-```$TTL 86400
+```
+$TTL 86400
 @   IN  SOA ns1.l2-5.ephec-ti.be. admin.l2-5.ephec-ti.be. (
             2026031701 ; Serial (AAAAMMJJNN) - À incrémenter à chaque modif
             3600       ; Refresh
@@ -178,7 +179,7 @@ fichier de zone dans bind/zones:
 ns1     IN  A       91.134.138.187
 www     IN  A       91.134.138.187
 mail    IN  A       91.134.138.187
-
+```
 
 Faites le bilan de la validation : 
 - Quelles commandes avez-vous utilisées? 
@@ -187,7 +188,7 @@ Faites le bilan de la validation :
 
 réponse obtenu:
 dig @localhost www.l2-5.ephec-ti.be
-
+```
 ; <<>> DiG 9.18.44-1~deb12u1-Debian <<>> @localhost www.l2-5.ephec-ti.be
 ; (2 servers found)
 ;; global options: +cmd
@@ -209,7 +210,7 @@ www.l2-5.ephec-ti.be.   86400   IN      A       91.134.138.187
 ;; SERVER: ::1#53(localhost) (UDP)
 ;; WHEN: Tue Mar 17 14:51:29 UTC 2026
 ;; MSG SIZE  rcvd: 93
-
+```
 
 ## 1.2.3. Construction d'une image pour votre serveur autoritaire
 
