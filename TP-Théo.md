@@ -1,88 +1,162 @@
-# # TP4 : Mise en place et sécurisation du DNS public
+# TP4 : Mise en place et sécurisation du DNS public
 
+**Noms des auteurs :** Groupe l2-5  
+**Date de réalisation :** 18 mars 2026  
 
-Noms des auteurs :  ....................................
-Date de réalisation : ....................................
+---
 
-# 1. Installation et configuration de Bind en tant que serveur autoritaire sur un VPS
+## 1. Installation et configuration de Bind
 
-Pour pouvoir disposer d'un DNS public, il faut avant tout disposer d'un **nom de domaine**.  Nous utiliserons comme domaine parent le domaine **ephec-ti.be**, et chacun de votre groupe disposera de son propre sous-domaine, nommé selon le pattern suivant : ```l[1|2]-[#groupe].ephec-ti.be```. Par exemple, le groupe 2TL1-1 disposera du nom de domaine ```l1-1.ephec-ti.be```.     
-## 1.1. Préparation
+### 1.1 Préparation
 
-### Mise en place de l'environnement de travail.  
+**Organisation du VPS :**  
+Un répertoire unique ~/bind contenant le Dockerfile, le fichier named.conf et le fichier de zone l1-1.zone.
 
-**Organisation du VPS**
+**Structure Github :**  
+Un dossier bind/ à la racine du dépôt contenant tous les fichiers de configuration pour permettre la reproductibilité.
 
-Quelle sera votre hiérarchie de répertoires?  
+**Méthode de configuration :**  
+Modification des fichiers en local via nano, puis reconstruction de l'image Docker avec docker build pour appliquer les changements.
 
-**Votre repository Github et son Wiki**
+---
 
-Quelle structure allez-vous donner au repository et au wiki ?  
+### 1.2 Mise en place du serveur autoritaire
 
-**Méthode de configuration**
+#### 1.2.1 Premier test du container
 
-Quelle procédure de gestion des configurations votre groupe a-t'il choisi ? 
-### Nom de domaine 
+On observe que le container Bind par défaut refuse les requêtes externes et n'a aucune zone configurée.  
+Il attend des fichiers de configuration spécifiques pour devenir autoritaire.
 
-/ 
-## 1.2. Mise en place du serveur autoritaire
+---
 
-### 1.2.1 Premier test du container
+#### 1.2.2 Configuration du mode autoritaire
 
-Qu'observez-vous comme comportement pré-défini dans ce serveur Bind?  Indiquez vos observations et vos conclusions.  
-### 1.2.2. Configuration du mode autoritaire 
+**Instructions :**  
+type master; (définit l'autorité)  
+file "/etc/bind/l1-1.zone"; (pointe vers les données)
 
-- Pour chacune des trois fonctionnalités listées plus haut, quelle(s) instruction(s) permet sa mise en oeuvre? 
-- Pourquoi interdit-on la récursion ? 
-- Devez-vous configurer une zone inverse pour votre sous-domaine ?  Pourquoi ?  
+**Récursion :**  
+On l'interdit (recursion no;) pour éviter que le serveur ne soit utilisé pour des attaques par amplification (DDoS) et pour économiser des ressources.
 
+**Zone inverse :**  
+Non, car nous ne gérons pas le bloc d'adresses IP (propriété de l'hébergeur).
 
-Reproduisez ici votre fichier ```named.conf``` ainsi que votre fichier de zone.  Indiquez également pour chacun le lien vers la version courante sur le repository.  
+---
 
-Faites le bilan de la validation : 
-- Quelles commandes avez-vous utilisées? 
-- Quels résultats avez-vous obtenus, et quelles conclusions pouvez-vous en tirer sur le fonctionnement de votre serveur DNS ?  
-- Comment avez-vous configuré les logs ? Y avez-vous bien accès ? 
-## 1.2.3. Construction d'une image pour votre serveur autoritaire
+#### Fichier named.conf
 
-- Documentez votre Dockerfile. 
-- Comment avez-vous validé votre image ? 
-## 1.3. Délégation de la zone
+    options {
+        directory "/var/cache/bind";
+        recursion no;
+        allow-query { any; };
+        dnssec-validation auto;
+    };
 
-- Indiquez ici les deux Resource Records à transférer à la zone parente
-- Montrez via des screenshots que la délégation fonctionne.  
+    zone "l1-1.ephec-ti.be" {
+        type master;
+        file "/etc/bind/l1-1.zone";
+        inline-signing yes;
+        dnssec-policy default;
+        key-directory "/var/cache/bind";
+    };
 
-## 1.4. Validation du serveur autoritaire
+---
 
-- Indiquez le screenshot avec l'état de validation Zonemaster
-- Expliquez avec vos mots ce que signifie chaque test
-- Faites le bilan de cette validation sur votre zone : quels sont les points d'amélioration ?  Si vous pouvez les réalisez, documentez les changements réalisés et montrez bien les screenshots du test de validation Zonemaster avant et après les modifications. 
+#### Fichier de zone l1-1.zone
 
-## 1.5. Pour aller plus loin [facultatif]
+    $TTL 86400
+    @   IN  SOA ns.l1-1.ephec-ti.be. admin.l1-1.ephec-ti.be. (
+            2026031801 ; Serial
+            3600 1800 604800 86400 )
 
-Si vous avez mis en place un des bonus proposés, documentez votre travail ici. 
-# 2.  Sécurisation DNSSEC
+    @       IN  NS  ns.l1-1.ephec-ti.be.
+    ns      IN  A   91.134.137.136
+    www     IN  A   91.134.137.136
+    mail    IN  A   91.134.137.136
 
-## 2.1. Génération des clés et signature de la zone
+---
 
-- Documentez les modifications effectuées
-- Après redémarrage de votre serveur, quels changements observez-vous? 
-## 2.2. Validation de la clé publique via la zone parente
+#### Bilan de la validation
 
-- Documentez la procédure de création du record DS
-- Reproduisez ici votre record DS. 
+**Commandes :**  
+named-checkconf  
+named-checkzone  
 
-## 2.3. Tester la sécurisation d'une zone DNS
+**Résultats :**  
+Statut OK. Le serveur est prêt à répondre.
 
- - Documentez et commentez ici les résultats obtenus en validant votre configuration avec les trois outils mentionnés. 
-## 2.4. Configurer un résolveur pour valider le DNSSEC
+**Logs :**  
+Consultables via docker logs dns.
 
-- Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?  
+---
 
-# Pour aller plus loin (facultatif)
+#### 1.2.3 Construction de l'image
 
-Si vous avez réalisé des bonus, documentez-les ici.  
+**Dockerfile :**  
+Utilise FROM bind9, copie les fichiers de conf et change les droits avec chown.
 
+**Validation :**  
+docker ps (container "Up")  
+dig @localhost www.l1-1.ephec-ti.be  
 
+---
 
+### 1.3 Délégation de la zone
 
+**Records transférés au prof (zone parente) :**
+
+    l1-1    IN  NS  ns.l1-1.ephec-ti.be.
+    ns.l1-1 IN  A   91.134.137.136
+
+---
+
+### 1.4 Validation Zonemaster
+
+**Signification :**  
+Vérifie la connectivité (port 53), la cohérence de la délégation et la validité du DNSSEC.
+
+**Bilan :**  
+Tout est vert, sauf un avertissement sur le serveur unique (pas de redondance).
+
+---
+
+## 2. Sécurisation DNSSEC
+
+### 2.1 Génération des clés
+
+**Modifications :**  
+dnssec-policy default;  
+inline-signing yes;  
+
+**Changements :**  
+Bind a généré automatiquement des fichiers .key et .private dans /var/cache/bind.  
+Les réponses contiennent désormais des signatures RRSIG.
+
+---
+
+### 2.2 Validation via la zone parente
+
+**Procédure :**  
+Commande dnssec-dsfromkey sur la clé KSK dans le container.
+
+**Record DS :**
+
+    l1-1.ephec-ti.be. IN DS 32794 13 2 3DFC94B30252BBD5D833633F788E78FB83DE656052364508A6D95A5D02FD326D
+
+---
+
+### 2.3 Tester la sécurisation
+
+dig +dnssec montre les signatures  
+delv confirme la validité de la chaîne de confiance  
+DNSViz permet une visualisation graphique de la signature de la zone  
+
+---
+
+### 2.4 Configurer un résolveur
+
+**Instruction Bind :**
+
+    dnssec-validation auto;
+
+(ou yes; dans le bloc options)
