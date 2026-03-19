@@ -144,69 +144,48 @@ Qu'observez-vous comme comportement pré-défini dans ce serveur Bind?  Indiquez
 
 
 Reproduisez ici votre fichier ```named.conf``` ainsi que votre fichier de zone.  Indiquez également pour chacun le lien vers la version courante sur le repository.  
-```dans bind/config
-options {
-    directory "/var/cache/bind";
-    recursion no;
-    allow-query-cache { none; };
-    allow-query { any;};
-    version "not currently available";
-};
-zone "l2-5.ephec-ti.be." {
+
+dans bind/config
+options :
+    repertoir :directory "/var/cache/bind";
+    recursion(pour DNS non) recursion no;
+    (autoriser les demandes)allow-query-cache { none; } - allow-query { any;};
+ 
+exemple de zone "l2-5.ephec-ti.be." {
     type master;
-    file "/etc/bind/ma-zone.zone";
-    allow-transfer { none; };
+    fichier contenant les infos : file "/etc/bind/ma-zone.zone" --> chemin de la zone ;
+    pas de transfer : allow-transfer { none; };
 };
-```
+
 fichier de zone dans bind/zones: 
-```
-$TTL 86400
+
+Pas oublier : $TTL 86400
+@=raccourci pour nom de zone
 @   IN  SOA ns1.l2-5.ephec-ti.be. admin.l2-5.ephec-ti.be. (
             2026031701 ; Serial (AAAAMMJJNN) - À incrémenter à chaque modif
             3600       ; Refresh
             1800       ; Retry
             604800     ; Expire
             86400 )    ; Minimum TTL
+--> carte d'indentité de la de la zone
 
-; Serveur de nom faisant autorité
+; Serveur DNS maitre
 @       IN  NS      ns1.l2-5.ephec-ti.be.
 
-; Enregistrements A
-ns1     IN  A       91.134.138.187
+; Enregistrements A (pour IPV4) avec adresse du vps pour les différent hôtes
+ns1     IN  A       91.134.138.187 --> ns1=mon serveur
 www     IN  A       91.134.138.187
 mail    IN  A       91.134.138.187
-```
+
 
  
 
-réponse obtenu:
+pour tester
 dig @localhost www.l2-5.ephec-ti.be
-```
-; <<>> DiG 9.18.44-1~deb12u1-Debian <<>> @localhost www.l2-5.ephec-ti.be
-; (2 servers found)
-;; global options: +cmd
-;; Got answer:
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 64335
-;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
-;; WARNING: recursion requested but not available
 
-;; OPT PSEUDOSECTION:
-; EDNS: version: 0, flags:; udp: 1232
-; COOKIE: ada41b66866cde3b0100000069b96a715d96eebdf77723e8 (good)
-;; QUESTION SECTION:
-;www.l2-5.ephec-ti.be.          IN      A
 
-;; ANSWER SECTION:
-www.l2-5.ephec-ti.be.   86400   IN      A       91.134.138.187
-
-;; Query time: 0 msec
-;; SERVER: ::1#53(localhost) (UDP)
-;; WHEN: Tue Mar 17 14:51:29 UTC 2026
-;; MSG SIZE  rcvd: 93
-```
 fichier docker-compose:
 
-```
 services:
   dns:
     image: internetsystemsconsortium/bind9:9.18
@@ -219,23 +198,33 @@ services:
       - ./bind/config:/etc/bind
       - ./bind/zones:/var/lib/bind
       - ./bind/logs:/var/log/bind
-```
+
 dockerfile:
 
-```
-FROM internetsystemsconsortium/bind9:9.18
+importer depuis l'image en /bind:9.18
 
-# Copie des configurations
-ADD config/named.conf /etc/bind/named.conf
-ADD zones/ma-zone.zone /etc/bind/ma-zone.zone
+# Copie des configurations avec des ADD
+fichier de config --> /bind
+fichier de zone --> /bind
 
 # Droits d'accès
-RUN chown -R bind:bind /etc/bind/
+donner droits(chown) de R au /etc/bind avec bind:bind et RUN devant
 
-# On utilise une version plus simple du CMD qui ne rentre pas en conflit
+
+# On utilise CMD 
 # avec l'entrypoint de l'image de base
 CMD ["-g", "-c", "/etc/bind/named.conf", "-u", "bind"]
 
-```
+Construire une image docker: docker build -t "nom_image" . (POINT ULTRA IMPORTANT)
+
+lancer le conteneur :docker run -d \
+  --name mon-dns-container \ (nom du conteneur)
+  -p 53:53/udp \ (port utilisé)
+  -p 53:53/tcp \
+  --restart always \
+  "nom_image"
+
+ouvrir le firewall si nécessaire pour les ports utilisé: sudo ufw allow 53/udp
+sudo ufw allow 53/tcp besoin du droit admin
 DNSSEC:
 l2-5.ephec-ti.be. IN DS 15118 13 2 150B7EB66A3F37E86B574AF8B11ADE1B04D3CC8158F6086A269C15AA91AB216A
