@@ -1,135 +1,40 @@
-1. Premier container
-1.1. Hello World
-Pouvez-vous expliquer avec vos mots ce qui s'est passé suite à l'exécution de cette commande?
+# Documentation des Travaux Pratiques : Docker, Sécurisation VPS et DNS
 
-Un container du nom "sweet_shtern" est apparu.c'est une instance de l'image hello-world.
+**Auteurs :** 
+**Date :** Mars 2026  
+**Objectif :** Mise en place d'une infrastructure conteneurisée et sécurisation des services.
 
-1.2. Observer un container
-Retrouvez les informations suivantes sur le container lancé précédemment :
+---
 
-Quel est son identifiant ? - 08b39ddd2b3d9453e5e33a226f8f8b620ba8e4ee787ae155fd8d294726ec329d
-Quel est son nom ? - sweet_shtern
-Quel est son état ? - up
-Quel est le nom de son image? Avez-vous vu au point 1.1. d''où cette image provenait? -hello-world
-Quelle commande le container a-t-il exécuté? - ls -a
-Si vous avez installer Docker Desktop, pouvez-vous retrouver ces mêmes informations dans l'interface graphique? -oui
-1.3. Les images
-Quelles informations voyez-vous? Quel est le lien avec ce que vous avez observé auparavant? -on voit que l'image utilisé dans le container et celle présente dans docker image ls
-Comparez l'output de cette commande avec la vue correspondante de l'interface graphique. -elles sont similaires
-Essayez de trouver la commande qui vous permettra de supprimer cette image. C'est une bonne idée de ne pas conserver les images non utilisées sur votre système de fichiers : même avec la mutualisation de couches, elles prennent de l'espace sur le disque! - docker rmi
-2. Utiliser un container
-2.1. Interagir avec un container
-A quoi servent les options i et tdans la commande ci-dessus? le -i permet d'envoyer des données au container et -t donne l'apparence d'un vrai terminal
-Chaque container Docker est destiné à exécuter une commande unique. Quelle est-elle dans ce cas-ci? - la commande bash
-Dans le container, quels sont les processus présents? Et leurs PIDs? -PID 1: bash, PID 9:/bon/sh, PID15:ps aux
-Avec quel utilisateur êtes-vous loggé? -root
-Votre container a-t'il accès à Internet? Qui est son résolveur? -il n'a pas de résolveur
-2.2. Inspecter un container
-Chaque container dispose d'une interface réseau. Quelle est l'adresse IP de l'interface de votre container? -172.17.0.3
-Votre container a-t'il des ports ouverts? -non
-2.3. Faire tourner un service dans un container
-Qu'avez-vous observé au niveau des "ports" ? Expliquez et illustrez votre réponse avec des screenshots. il est sur le port 80
-3. Construire des images
-3.1. Figer un container
-3.2. Créer une image sur base d'un Dockerfile
-Exercices récapitulatifs
-Documentez ici la réalisation des exercices, via des explications et des snapshots.
+## 1. Premier Container : Apprentissage de Docker
 
-4.1. Démarrer un serveur Web Apache
-4.2. Lancer un résolveur Bind dans un container Docker
-Quelle configuration avez-vous effectuée au niveau des ports ?
-Qu'avez-vous observé dans la trace Wireshark qui prouve que la configuration est correcte? Illustrez avec un screenshot de la capture.
-4.3. Container avec script Python
-TP3 : Sécurisation des VPS
-Noms des auteurs : Carlier Néo
+### 1.1 Hello World
+Lorsqu'on lance la commande `docker run hello-world`, Docker télécharge l'image depuis le registre, crée une instance appelée **container** et l'exécute.
+* **Instance observée :** `sweet_shtern` (nom généré aléatoirement).
+* **Comportement :** Le container affiche un message de succès puis s'arrête (état `Exited`).
 
-1. Mise en oeuvre de la procédure de sécurisation proposée par OVH
-sudo adduser "nom_user"
-sudo usermod -aG "nom_group" "nom_user"
-groups "nom_user" (voir les groups du user)
-Indiquez également soigneusement, pour chaque point, comment vous avez validé son implémentation.
+### 1.2 Observation et Gestion
+| Information | Valeur / Commande |
+| :--- | :--- |
+| **Identifiant** | `08b39ddd2b3d9453e5e33a226f8f8b620ba8e4ee787ae155fd8d294726ec329d` |
+| **Nom du container** | `sweet_shtern` |
+| **État** | `Up` (ou `Exited` après exécution) |
+| **Image utilisée** | `hello-world` |
+| **Commande exécutée** | `ls -a` (ou le point d'entrée par défaut) |
 
- Mettre à jour le système d'exploitation
- Modifier le port d'écoute SSH par défaut.
- Créer un utilisateur avec des droits restreints
- Désactiver l'accès SSH de l'utilisateur root
- Configurer le pare-feu : Indiquez les règles choisies (et mettez les à jour au fur et à mesure du semestre)
- Installer Fail2ban et le configurer pour éviter les attaques brute-force sur SSH. Indiquez les règles choisies (et mettez les à jour au fur et à mesure du semestre)
-2. Mise en place de l'authentification SSH par clé
-Indiquez si cette étape est mise en place, et documentez vos commandes.
+> **Nettoyage :** Pour supprimer une image inutile et libérer de l'espace disque, on utilise : `docker rmi [ID_IMAGE]`.
 
-3. Prise en main du VPS
-Indiquez sur quel VPS un site web a été déployé.
+---
 
-# TP4 : Mise en place et sécurisation du DNS public
-Supprimer le conteneur conflictuel : docker rm -f dns
-Créer docker : docker run -d
---name=dns
--p 8053:53/udp
--p 8053:53/tcp
-internetsystemsconsortium/bind9:9.18
+## 2. Utilisation Avancée des Containers
 
-si port deja utiliser: depuis utilisateur root : sudo systemctl disable --now systemd-resolved sudo rm /etc/resolv.conf
+### 2.1 Interaction (`-it`)
+* **Options :** `-i` (interactif) permet d'envoyer des entrées au container ; `-t` (tty) simule un terminal pour l'utilisateur.
+* **Processus internes :**
+    * PID 1 : `bash`
+    * PID 9 : `/bin/sh`
+    * PID 15 : `ps aux`
+* **Utilisateur :** Par défaut, nous sommes connectés en `root`.
 
-On crée un nouveau fichier avec un DNS public (Google ou Cloudflare)
-echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
-
-1. Installation et configuration de Bind en tant que serveur autoritaire sur un VPS
-Pour pouvoir disposer d'un DNS public, il faut avant tout disposer d'un nom de domaine. Nous utiliserons comme domaine parent le domaine ephec-ti.be, et chacun de votre groupe disposera de son propre sous-domaine, nommé selon le pattern suivant : l[1|2]-[#groupe].ephec-ti.be. Par exemple, le groupe 2TL1-1 disposera du nom de domaine l1-1.ephec-ti.be.
-
-1.1. Préparation
-Mise en place de l'environnement de travail.
-Méthode de configuration
-
-Quelle procédure de gestion des configurations votre groupe a-t'il choisi ?
-
-Nom de domaine
-/
-
-1.2. Mise en place du serveur autoritaire
-1.2.1 Premier test du container
-Qu'observez-vous comme comportement pré-défini dans ce serveur Bind? Indiquez vos observations et vos conclusions.
-
-1.2.2. Configuration du mode autoritaire
-Pour chacune des trois fonctionnalités listées plus haut, quelle(s) instruction(s) permet sa mise en oeuvre?
-Pourquoi interdit-on la récursion ?
-Devez-vous configurer une zone inverse pour votre sous-domaine ? Pourquoi ?
-Reproduisez ici votre fichier named.conf ainsi que votre fichier de zone. Indiquez également pour chacun le lien vers la version courante sur le repository.
-
-dans bind/config options : repertoir :directory "/var/cache/bind"; recursion(pour DNS non) recursion no; (autoriser les demandes)allow-query-cache { none; } - allow-query { any;};
-
-exemple de zone "l2-5.ephec-ti.be." { type master; fichier contenant les infos : file "/etc/bind/ma-zone.zone" --> chemin de la zone ; pas de transfer : allow-transfer { none; }; };
-
-fichier de zone dans bind/zones:
-
-Pas oublier : $TTL 86400 @=raccourci pour nom de zone @ IN SOA ns1.l2-5.ephec-ti.be. admin.l2-5.ephec-ti.be. ( 2026031701 ; Serial (AAAAMMJJNN) - À incrémenter à chaque modif 3600 ; Refresh 1800 ; Retry 604800 ; Expire 86400 ) ; Minimum TTL --> carte d'indentité de la de la zone
-
-; Serveur DNS maitre @ IN NS ns1.l2-5.ephec-ti.be.
-
-; Enregistrements A (pour IPV4) avec adresse du vps pour les différent hôtes ns1 IN A 91.134.138.187 --> ns1=mon serveur www IN A 91.134.138.187 mail IN A 91.134.138.187
-
-pour tester dig @localhost [www.l2-5.ephec-ti.be](http://www.l2-5.ephec-ti.be/)
-
-fichier docker-compose:
-
-services: dns: image: internetsystemsconsortium/bind9:9.18 container_name: dns-server restart: always ports: - "53:53/udp" - "53:53/tcp" volumes: - ./bind/config:/etc/bind - ./bind/zones:/var/lib/bind - ./bind/logs:/var/log/bind
-
-dockerfile:
-
-importer depuis l'image en /bind:9.18
-
-Copie des configurations avec des ADD fichier de config --> /bind fichier de zone --> /bind
-
-Droits d'accès
-donner droits(chown) de R au /etc/bind avec bind:bind et RUN devant
-
-On utilise CMD avec l'entrypoint de l'image de base CMD ["-g", "-c", "/etc/bind/named.conf", "-u", "bind"]
-
-Construire une image docker: docker build -t "nom_image" . (POINT ULTRA IMPORTANT)
-
-lancer le conteneur :docker run -d
---name mon-dns-container \ (nom du conteneur) -p 53:53/udp \ (port utilisé) -p 53:53/tcp
---restart always
-"nom_image"
-
-ouvrir le firewall si nécessaire pour les ports utilisé: sudo ufw allow 53/udp sudo ufw allow 53/tcp besoin du droit admin DNSSEC: l2-5.ephec-ti.be. IN DS 15118 13 2 150B7EB66A3F37E86B574AF8B11ADE1B04D3CC8158F6086A269C15AA91AB216A
+### 2.2 Réseau et Services
+* **IP du container :**
