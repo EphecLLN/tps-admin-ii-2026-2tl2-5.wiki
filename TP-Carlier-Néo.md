@@ -203,7 +203,7 @@ dockerfile:
 
 importer depuis l'image en /bind:9.18
 
-# Copie des configurations avec des ADD
+ Copie des configurations avec des ADD
 fichier de config --> /bind
 fichier de zone --> /bind
 
@@ -211,8 +211,8 @@ fichier de zone --> /bind
 donner droits(chown) de R au /etc/bind avec bind:bind et RUN devant
 
 
-# On utilise CMD 
-# avec l'entrypoint de l'image de base
+ On utilise CMD 
+ avec l'entrypoint de l'image de base
 CMD ["-g", "-c", "/etc/bind/named.conf", "-u", "bind"]
 
 Construire une image docker: docker build -t "nom_image" . (POINT ULTRA IMPORTANT)
