@@ -85,7 +85,8 @@ Si vous avez mis en place un des bonus proposés, documentez votre travail ici.
 
  - Documentez et commentez ici les résultats obtenus en validant votre configuration avec les trois outils mentionnés. 
 ## 2.4. Configurer un résolveur pour valider le DNSSEC
-
+-ti.be.+013+35576.key
+l2-5.ephec-ti.be. IN DS 35576 13 2 66374E9496A227FE279774DE899667ACECC62B9292ECEB8E15122E51159EB222
 - Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?  
 
 # Pour aller plus loin (facultatif)
