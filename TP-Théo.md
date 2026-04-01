@@ -45,34 +45,40 @@ Non, car nous ne gérons pas le bloc d'adresses IP (propriété de l'hébergeur)
 
 #### Fichier named.conf
 
-    options {
-        directory "/var/cache/bind";
-        recursion no;
-        allow-query { any; };
-        dnssec-validation auto;
-    };
+options {
+    directory "/var/cache/bind";
+    version "not currently available";
+    allow-query { any; };
+    allow-query-cache { none; };
+    recursion no;
+};
 
-    zone "l1-1.ephec-ti.be" {
-        type master;
-        file "/etc/bind/l1-1.zone";
-        inline-signing yes;
-        dnssec-policy default;
-        key-directory "/var/cache/bind";
-    };
+zone "l2-5.ephec-ti.be." {
+    type master;
+    file "/etc/bind/l2-5.zone";
+    allow-transfer { none; };
+    inline-signing yes;
+    dnssec-policy default;
+};
 
 ---
 
 #### Fichier de zone l1-1.zone
 
-    $TTL 86400
-    @   IN  SOA ns.l1-1.ephec-ti.be. admin.l1-1.ephec-ti.be. (
-            2026031801 ; Serial
-            3600 1800 604800 86400 )
+GNU nano 7.2                                            l2-5.zone
+$TTL 86400
+@   IN  SOA  ns2.l2-5.ephec-ti.be. admin.l2-5.ephec-ti.be. (
+            2026040101
+            3600
+            900
+            604800
+            86400 )
 
-    @       IN  NS  ns.l1-1.ephec-ti.be.
-    ns      IN  A   91.134.137.136
-    www     IN  A   91.134.137.136
-    mail    IN  A   91.134.137.136
+@       IN  NS      ns2.l2-5.ephec-ti.be.
+
+ns2     IN  A       91.134.137.136
+@       IN  A       91.134.137.136
+www     IN  A       91.134.137.136
 
 ---
 
@@ -105,8 +111,8 @@ dig @localhost www.l1-1.ephec-ti.be
 
 **Records transférés au prof (zone parente) :**
 
-    l1-1    IN  NS  ns.l1-1.ephec-ti.be.
-    ns.l1-1 IN  A   91.134.137.136
+l2-5              IN    NS    ns2.l2-5.ephec-ti.be.
+ns2.l2-5      IN    A     91.134.137.136
 
 ---
 
@@ -141,7 +147,7 @@ Commande dnssec-dsfromkey sur la clé KSK dans le container.
 
 **Record DS :**
 
-    l1-1.ephec-ti.be. IN DS 32794 13 2 3DFC94B30252BBD5D833633F788E78FB83DE656052364508A6D95A5D02FD326D
+l2-5.ephec-ti.be. IN DS 29744 13 2 3A9B03366F88D8903AD290E86CAB01B56445D0BE37A49CC0B3860569A6E643B1
 
 ---
 
