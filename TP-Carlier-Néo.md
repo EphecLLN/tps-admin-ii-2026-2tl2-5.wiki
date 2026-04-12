@@ -29,13 +29,7 @@ Retrouvez les informations suivantes sur le container lancé précédemment :
  
 ## 2. Utiliser un container
 
-### 2.1. Interagir avec un container
 
-1. A quoi servent les options ```i``` et ```t```dans la commande ci-dessus?  le -i permet d'envoyer des données au container et -t donne l'apparence d'un vrai terminal
-2. Chaque container Docker est destiné à exécuter une commande unique.  Quelle est-elle dans ce cas-ci? - la commande bash 
-3. Dans le container, quels sont les processus présents?  Et leurs PIDs? -PID 1: bash, PID 9:/bon/sh, PID15:ps aux
-4. Avec quel utilisateur êtes-vous loggé? -root
-5. Votre container a-t'il accès à Internet?  Qui est son résolveur? -il n'a pas de résolveur
 
 ### 2.2. Inspecter un container
 
@@ -44,33 +38,16 @@ Retrouvez les informations suivantes sur le container lancé précédemment :
 2.  Votre container a-t'il des **ports** ouverts?  -non
 
 
-### 2.3. Faire tourner un service dans un container
 
 
 
-- Qu'avez-vous observé au niveau des "ports" ?  Expliquez et illustrez votre réponse avec des screenshots. il est sur le port 80
 
 
-## 3. Construire des images
-
-### 3.1. Figer un container 
 
 
-### 3.2. Créer une image sur base d'un Dockerfile
 
 
-## Exercices récapitulatifs
 
-Documentez ici la réalisation des exercices, via des explications et des snapshots. 
-### 4.1. Démarrer un serveur Web Apache
-
-
-### 4.2. Lancer un résolveur Bind dans un container Docker
-
-1. Quelle configuration avez-vous effectuée au niveau des ports ? 
-2. Qu'avez-vous observé dans la trace Wireshark qui prouve que la configuration est correcte?  Illustrez avec un screenshot de la capture. 
-
-### 4.3. Container avec script Python
 
 
 
@@ -84,14 +61,7 @@ Noms des auteurs :  Carlier Néo
 - sudo usermod -aG "nom_group" "nom_user"
 - groups "nom_user"  (voir les groups du user)
 
-Indiquez également soigneusement, pour chaque point, comment vous avez **validé** son implémentation. 
 
-- [ ] Mettre à jour le système d'exploitation
-- [ ] Modifier le port d'écoute SSH par défaut.  
-- [ ] Créer un utilisateur avec des droits restreints
-- [ ] Désactiver l'accès SSH de l'utilisateur ```root```
-- [ ] Configurer le pare-feu : Indiquez les règles choisies (et mettez les à jour au fur et à mesure du semestre)
-- [ ] Installer Fail2ban et le configurer pour éviter les attaques brute-force sur SSH.  Indiquez les règles choisies (et mettez les à jour au fur et à mesure du semestre)
 
 
 ## 2. Mise en place de l'authentification SSH par clé
@@ -102,7 +72,7 @@ Indiquez si cette étape est mise en place, et documentez vos commandes.
 Indiquez sur quel VPS un site web a été déployé. 
 # # TP4 : Mise en place et sécurisation du DNS public
 
-# Supprimer le conteneur conflictuel : docker rm -f dns
+# Supprimer le conteneur conflictuel : docker rm -f dns --> dns=nom du docker a supp
 Créer docker : docker run -d \
   --name=dns \
   -p 8053:53/udp \
@@ -116,45 +86,33 @@ echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
 
 # 1. Installation et configuration de Bind en tant que serveur autoritaire sur un VPS
 
-Pour pouvoir disposer d'un DNS public, il faut avant tout disposer d'un **nom de domaine**.  Nous utiliserons comme domaine parent le domaine **ephec-ti.be**, et chacun de votre groupe disposera de son propre sous-domaine, nommé selon le pattern suivant : ```l[1|2]-[#groupe].ephec-ti.be```. Par exemple, le groupe 2TL1-1 disposera du nom de domaine ```l1-1.ephec-ti.be```.     
-## 1.1. Préparation
-
-### Mise en place de l'environnement de travail.  
 
 
-
- 
-
-**Méthode de configuration**
-
-Quelle procédure de gestion des configurations votre groupe a-t'il choisi ? 
-### Nom de domaine 
-
-/ 
-## 1.2. Mise en place du serveur autoritaire
-
-### 1.2.1 Premier test du container
-
-Qu'observez-vous comme comportement pré-défini dans ce serveur Bind?  Indiquez vos observations et vos conclusions.  
-### 1.2.2. Configuration du mode autoritaire 
-
-- Pour chacune des trois fonctionnalités listées plus haut, quelle(s) instruction(s) permet sa mise en oeuvre? 
-- Pourquoi interdit-on la récursion ? 
-- Devez-vous configurer une zone inverse pour votre sous-domaine ?  Pourquoi ?  
+Reproduisez ici votre fichier ```named.conf``` ainsi que votre fichier de zone.  Indiquez également pour chacun le lien vers la version courante sur le repository. 
+NAMED.CONF 
+include "/etc/bind/named.conf.options";
+include "/etc/bind/named.conf.local";
+logging {
+    channel stderr_log {
+        stderr;
+        severity debug; # On met en debug pour tout voir
+    };
+    category default { stderr_log; };
+    category config { stderr_log; };
+};
 
 
-Reproduisez ici votre fichier ```named.conf``` ainsi que votre fichier de zone.  Indiquez également pour chacun le lien vers la version courante sur le repository.  
-
-dans bind/config
-options :
-    repertoir :directory "/var/cache/bind";
-    recursion(pour DNS non) recursion no;
-    (autoriser les demandes)allow-query-cache { none; } - allow-query { any;};
- 
-exemple de zone "l2-5.ephec-ti.be." {
+NAMED.CONF.LOCAL
+zone "l2-5.ephec-ti.be" {
     type master;
-    fichier contenant les infos : file "/etc/bind/ma-zone.zone" --> chemin de la zone ;
-    pas de transfer : allow-transfer { none; };
+    file "/var/lib/bind/ma-zone.zone"; 
+    
+    dnssec-policy default;
+    inline-signing yes;
+
+    allow-transfer { 91.134.137.235; 91.134.137.136; };
+    also-notify { 91.134.137.235; 91.134.137.136; };
+    notify yes;
 };
 
 fichier de zone dans bind/zones: 
@@ -226,5 +184,97 @@ lancer le conteneur :docker run -d \
 
 ouvrir le firewall si nécessaire pour les ports utilisé: sudo ufw allow 53/udp
 sudo ufw allow 53/tcp besoin du droit admin
+
+fichier docker_compose.yml:
+services:
+  dns:
+    image: internetsystemsconsortium/bind9:9.18
+    restart: always
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    volumes:
+      - ./bind/config:/etc/bind
+      - ./bind/zones:/var/lib/bind
+      - ./bind/logs:/var/log/bind
+    networks:
+      - dmz
+
+  web:
+    build: ./web 
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./web/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./web/html:/var/www/html
+      - ./letsencrypt:/etc/letsencrypt:ro --> les certificats de sécurité
+    networks:
+      - dmz
+  db:
+    image: mariadb:11.1
+    restart: always
+    env_file:
+      - ./db/root.env
+      - ./db.env    ---> Fichiers ou sont stocker les infos de la db
+    volumes: 
+      - ./db/sql:/docker-entrypoint-initdb.d/
+      - ./db/my-resolve.cnf:/etc/mysql/conf.d/my-resolve.cnf:ro
+      - db_data:/var/lib/mysql
+    networks:
+      - db_net
+
+
+  php:
+    build: ./php
+    restart: always
+    volumes:
+      - ./web/html:/var/www/html
+    env_file:
+      - ./db.env
+    networks:
+      db_net:
+  mailserver:
+    image: mailserver/docker-mailserver:latest
+    container_name: mailserver
+    hostname: mail
+    domainname: l2-5.ephec-ti.be
+    ports:
+      - "25:25"
+      - "143:143"
+      - "587:587"
+      - "993:993"
+      - "465:465"
+    volumes:
+      - ./mail/docker-data/dms/config:/tmp/docker-mailserver
+      - ./mail/docker-data/dms/mail-data:/var/mail
+      - ./mail/docker-data/dms/mail-state:/var/mail-state
+      - ./mail/docker-data/dms/mail-logs:/var/log/mail
+      - /etc/localtime:/etc/localtime:ro
+      - ./letsencrypt:/etc/letsencrypt:ro   --> certificats de sécurité
+    environment:
+      - ENABLE_OPENDKIM=1
+      - ENABLE_FAIL2BAN=1
+      - ENABLE_SASLAUTHD=0
+      - ENABLE_SPAMASSASSIN=1
+      - ENABLE_AMAVIS=1
+      - SA_SPAM_SUBJECT=***SPAM***
+      - SPOOF_PROTECTION=0
+      - SSL_TYPE=manual
+      - SSL_CERT_PATH=/etc/letsencrypt/live/l2-5.ephec-ti.be/fullchain.pem
+      - SSL_KEY_PATH=/etc/letsencrypt/live/l2-5.ephec-ti.be/privkey.pem
+    networks:
+      - dmz
+    restart: always
+      
+
+networks:
+  dmz:
+  db_net:
+    
+volumes:
+  db_data:
+
 DNSSEC:
-l2-5.ephec-ti.be. IN DS 15118 13 2 150B7EB66A3F37E86B574AF8B11ADE1B04D3CC8158F6086A269C15AA91AB216A
+l2-5.ephec-ti.be. IN DS 63305 13 2 66FAC5499C0345AB5277A9919A3F34378B9BD35BF8BB57C98B78133A82E46BF8
