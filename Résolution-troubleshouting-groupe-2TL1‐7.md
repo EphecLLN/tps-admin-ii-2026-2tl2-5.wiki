@@ -51,7 +51,8 @@ networks:
   web_net:
     ipam:
       config:
-        - subnet: 172.20.0.0/24 ```
+        - subnet: 172.20.0.0/24 
+```
 
 ## 5. Validation
 
