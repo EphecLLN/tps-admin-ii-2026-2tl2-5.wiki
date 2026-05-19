@@ -1,7 +1,7 @@
 # Rapport de résolution de bug 
 
-- Nom du groupe : 
-- Auteurs du rapport : 
+- Nom du groupe : 2TL2-5
+- Auteurs du rapport : Carlier Néo, Haulet Nicolas, Lambert Théo
 - Lien vers l'issue Github du bug considéré
 
 ## 1. Retour sur la reproduction du bug
