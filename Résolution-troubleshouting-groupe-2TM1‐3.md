@@ -43,7 +43,7 @@ nginx:
 # 5. Validation
 
 ## Procédure
-*Documentez les étapes d' procédure de validation pour s'assurer que le bug est bien solutionné.*  
+ 
 1. Vérifier les statuts : `docker-compose ps`
 <img width="1488" height="283" alt="image" src="https://github.com/user-attachments/assets/936ddbba-47ed-413c-8e77-ce88cf562505" />
 
