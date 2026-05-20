@@ -8,7 +8,7 @@
 
 La procédure de reproduction fournie par le groupe 2TM1-3 était très précise, bien que nous ayons dû adaptez légèrement le fichier `docker-compose.yaml` pour correspondre à notre environnement local (remplacement des directives `build` par des `images:`).
 Nous avons donc réussi à reproduire le bug en forçant un redémarrage de Nginx
-## 2. Analyse du problèmeTM
+## 2. Analyse du problème
 
 ### Premier symptôme : crash du DNS Interne
 - Commande : `docker compose logs nginx` (sur le VPS)
