@@ -41,7 +41,7 @@ Comme il n'y a pas de chevauchement de sous-réseau sur notre instance, le routa
 ## 3. Explication du problème 
 
 - **Le bug en lui-même :** Conflit de routage dû à un chevauchement de sous-réseaux Docker attribués automatiquement.
-- **L'explication :** Lorsque le serveur mail a été ajouté, Docker a généré un nouveau réseau (`mailserver_default`). Sur le VPS du groupe 7, ce réseau a reçu un sous-réseau identique ou proche de celui du projet Web (`web_net`). En conséquence, le kernel Linux ne peut plus garantir que les paquets destinés à l'IP de PHP (`172.20.0.3`) sont envoyés sur la bonne interface bridge, provoquant des erreurs 502 intermittentes.
+- **L'explication :** Lorsque le serveur mail a été ajouté, Docker a généré un nouveau réseau (`mailserver_default`). Sur le VPS du groupe 7, ce réseau a probablement reçu un sous-réseau identique ou proche de celui du projet Web (`web_net`). En conséquence, le kernel Linux ne peut plus garantir que les paquets destinés à l'IP de PHP (`172.20.0.3`) sont envoyés sur la bonne interface bridge, provoquant des erreurs 502 intermittentes.
 
 ## 4. Correction du bug
 Une solution possible consiste à supprimer l'incertitude liée à l'attribution automatique des IPs par Docker. Il faut définir explicitement des sous-réseaux différents pour chaque projet dans les fichiers `docker-compose.yml` :
