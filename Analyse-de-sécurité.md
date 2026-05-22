@@ -24,7 +24,17 @@ Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (
 
 ### 1.2. Justification du schéma
 
-*Expliquez vos choix architecturaux. Pourquoi cette segmentation ? Pourquoi ces adresses IP ? Vous pouvez déjà faire le lien avec l'analyse de sécurité qui vient après.*
+Architecture réseau et sécurité
+
+L'infrastructure repose sur le principe de défense en profondeur. Le reverse proxy Nginx est placé en DMZ (avec le VPS1) comme unique point d'entrée depuis Internet. Un firewall périphérique filtre le trafic entrant vers la DMZ, tandis qu'un firewall interne isole cette dernière de la zone interne. Les serveurs VPS2 (applicatif) et VPS3 (données) sont ainsi cloisonnés pour éviter toute compromission croisée. L'administration SSH est centralisée sur le VPS1, qui sert de bastion unique. Le VPS3 est quant à lui dédié exclusivement aux bases de données et services critiques (MySQL, Redis, RabbitMQ, Worker Python).
+
+Segmentation et adressage
+
+Le cloisonnement applique le principe du moindre privilège. La DMZ héberge le point d'entrée et le bastion, alors que la zone interne sécurise le traitement et le stockage. Pour l'adressage IP, le réseau overlay Docker Swarm utilise la plage 10.0.0.0/24 pour la communication inter-nœuds, et les conteneurs sont répartis sur des sous-réseaux distincts (172.16.x.0/24) selon leur rôle (frontend, backend, données). Cette séparation logique permet d'appliquer des règles de filtrage strictes entre les composants.
+
+Confinement des risques
+
+Cette architecture réduit la surface d'attaque et contient les impacts en cas d'incident. Une compromission du reverse proxy ne donne pas accès aux APIs ni aux bases de données. De même, une faille sur le VPS2 n'expose pas le contenu du VPS3. Ces différents scénarios de menaces sont détaillés dans l'analyse de risques ci-après.
 
 ### 2.3. Identification et description des flux
 
