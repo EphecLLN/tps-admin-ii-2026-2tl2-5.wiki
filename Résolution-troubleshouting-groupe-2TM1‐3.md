@@ -3,6 +3,7 @@
 - Nom du groupe : 2TL2-5
 - Auteurs du rapport : Carlier Néo, Haulet Nicolas, Lambert Théo
 - Lien vers l'issue Github du bug considéré : https://github.com/EphecLLN/tps-admin-ii-2026-2tm1-3/wiki/Bug-report
+- IA : Utilisation de l'ia pour la correction d'orthographe
 
 ## 1. Retour sur la reproduction du bug
 
